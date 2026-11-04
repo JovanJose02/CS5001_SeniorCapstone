@@ -17,6 +17,7 @@
 |---|---|---|---|
 | 1.0 | 2026-10-28 | First issue, consolidated from D0, D1 and D2 against RD v1.0 (Node/Express backend, outbox, Render). Not submitted. | Jovan Jose Asker Fredy |
 | 2.0 | 2026-10-28 | Rewritten to describe the prototype that the team built and the advisor reviewed: Next.js on Vercel, Supabase (Auth, Postgres with RLS, Realtime, Storage, pg_cron), an Expo phone app. Traces to RD v2.0. The D0 to D2 components are mapped to the prototype in §2.1. Fair Housing screening is re-hosted from the C4 module to a database trigger (§3.6). All design changes since the Week 7 review are logged in §7. | Jovan Jose Asker Fredy |
+| 2.0.1 | 2026-11-04 | §6 Test Case column: each reserved TC-0nn / TC-1nn ID is now a group whose cases are numbered TC-0nn.1, TC-0nn.2, … in [Test_Plan.md](Test_Plan.md) v1.0. No ID renumbered or added outside the reserved scheme. Could rows (TC-015, -016, -018, -024, -026 to -029) are covered by the M10 smoke pass only; CON rows (TC-2nn) by inspection at sign-off. Closes GQ-10. | Mohamed Aidja |
 | 2.1 | _pending_ | Edits from the advisor review of these drafts (§8). | _TBD_ |
 
 ## 2. Architecture Summary
@@ -198,7 +199,7 @@ Roost is a **client-server web application on a backend-as-a-service**. There is
 
 ## 6. Traceability Matrix
 
-Status: **In progress** = built in the prototype at `71d351b`, with Week 10 verification pending. **Designed** = specified (D0 to D2 or §3.6) but not built. **Planned** = not yet designed. Test IDs are reserved for the Week 10 plan: REQ-nn → TC-0nn, NFR-nn → TC-1nn, CON-nn → TC-2nn (GQ-10).
+Status: **In progress** = built in the prototype at `71d351b`, with Week 10 verification pending. **Designed** = specified (D0 to D2 or §3.6) but not built. **Planned** = not yet designed. Test IDs: REQ-nn → TC-0nn, NFR-nn → TC-1nn, CON-nn → TC-2nn. Each is a group of cases in [Test_Plan.md](Test_Plan.md) §4 (TC-0nn.1, TC-0nn.2, …); v2.0.1.
 
 | Req ID | Description | Design Component (D0/D1/D2) | Status | Test Case |
 |---|---|---|---|---|

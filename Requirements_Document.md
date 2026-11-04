@@ -206,7 +206,7 @@ Owners marked † are proposed; the team confirms them at the next meeting.
 | GQ-04 | (Closed v2.0.) Manager approval withdrawn. | — | — |
 | GQ-05 | (Closed v2.0.) The email provider is Supabase Auth with custom SMTP; setup is still open (T19). | — | — |
 | GQ-09 | CON-01 to CON-05 come from D0's summary of the Week 3 essay; confirm against the essay. The budget change in CON-01 needs advisor agreement. | Jovan | 2026-11-04 |
-| GQ-10 | The TC-### IDs in the TS §6 matrix are reserved; the Week 10 test plan keeps them. | Mohamed | Week 10 |
+| GQ-10 | (Closed 2026-11-04.) Test_Plan.md v1.0 keeps the TC IDs as groups with numbered cases (TS v2.0.1). | — | — |
 | GQ-11 | Distance: straight-line (current) or driving/transit time? Maximum radius? | Advisor | Next meeting |
 | GQ-12 | Roommate categories and wording, the fairness check (CON-03), who sees a user's ratings, and whether hosts state preferences. | Advisor; Jovan | Next meeting |
 | GQ-13 | Who at UC (IT security, General Counsel) sets the chat-retention rule and the student-data policy? | Advisor | 2026-11-13 |
