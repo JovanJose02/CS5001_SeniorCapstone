@@ -6,10 +6,12 @@
 | Course | CS5001 Senior Design I, Assignment 10 (Week 10): Test and Validation Plan Draft |
 | Team members | Danvanth Vanganuri, Jovan Jose Asker Fredy, Mohamed Aidja (Team JDM) |
 | Test lead (owns this document) | Mohamed Aidja. Each component owner wrote the cases for their component (§4). |
-| Document version | 1.0 draft (2026-11-04) |
+| Document version | 1.1 (2026-11-28) |
 | Traces to | [Requirements_Document.md](Requirements_Document.md) v2.0 and [Technical_Specification.md](Technical_Specification.md) v2.0 (§6 traceability matrix). All REQ, NFR, CON and glossary terms have the meanings given there. |
 | System under test | [roost-uc-sublease](https://github.com/trivinity/roost-uc-sublease) from commit `71d351b`; each test run records the commit it ran against. |
 | Executed in | CS 5002, Spring 2027 (schedule in §7) |
+
+**Version history.** 1.0 draft (2026-11-04): first issue, 59 cases. 1.1 (2026-11-28): final-report reconciliation. Adds §4.6 (one smoke case for each Could requirement and for REQ-29) and §4.7 (one inspection case for each constraint CON-01 to CON-09), so that every requirement ID in TS v2.0.2 §6 has at least one written case. The existing cases are unchanged. Now 76 cases.
 
 **Test case numbering.** TS §6 reserves one test ID per requirement: REQ-nn → TC-0nn, NFR-nn → TC-1nn (GQ-10). This plan keeps those IDs as **groups** and numbers the cases inside each group: TC-004.1, TC-004.2, and so on. No ID was renumbered. The change is logged in TS v2.0.1 and closes GQ-10.
 
@@ -38,9 +40,9 @@ The web app is the system under test. The phone app is tested only after T20 mov
 |---|---|
 | Won't items (RD §7.3): manager approval (REQ-11 to REQ-14, withdrawn), end-to-end encrypted chat, UC SSO, payments and e-signature, protected-characteristic filters, app-store release, live shuttle arrivals, Google review text, landlord accounts | Not in release 1.0, so there is nothing to test. Reopening one needs a story, a change-log entry and new cases here. |
 | NFR-07 (withdrawn) | It became CON-01. |
-| Could requirements REQ-15, REQ-16, REQ-18, REQ-24, REQ-26, REQ-27, REQ-28 | Low risk, and the release passes without them (RD §7). They are covered only by one scripted smoke pass at M10 (§7). A failure there is logged as a Sev-3 defect, and the plan can still pass. |
-| REQ-29 (LLM suggested questions) | Orphaned: no design until the advisor answers GQ-15 (TS §6). Cases are written when T27 starts. |
-| CON-01 to CON-09 (TC-2nn) | These are verified by inspection or analysis at the project sign-off (§8.2), not by executed test cases. CON-02, CON-03 and CON-04 are tested through NFR-02, REQ-05 and NFR-01. |
+| Full coverage of the Could requirements REQ-15, REQ-16, REQ-18, REQ-24, REQ-26, REQ-27, REQ-28 | Low risk, and the release passes without them (RD §7). Each has one smoke case in §4.6, run once at M10 (§7). A failure there is logged as a Sev-3 defect, and the plan can still pass. |
+| REQ-29 (LLM suggested questions) | The design is provisional (TS §3.7) until the advisor answers GQ-15. TC-029.1 in §4.6 is Blocked until T27; more cases are added when T27 starts. |
+| Automated tests of CON-01 to CON-09 | Constraints are verified by the inspection and analysis cases in §4.7 at the project sign-off (§8.2). CON-02, CON-03 and CON-04 are also tested through NFR-02, REQ-05 and NFR-01. |
 | Known limitation: straight-line distance (A-03) | REQ-17 is tested against straight-line distance only. Driving or transit time is GQ-11. |
 | Known limitation: sample Metro bus stops | REQ-18 stop data is fake until T21. |
 | Known limitation: in-memory rate limiter | The limiter counts per Vercel serverless instance, so NFR-05 is tested against one warm instance. A global limit is not claimed. |
@@ -193,6 +195,33 @@ The web app is the system under test. The phone app is tested only after T20 mov
 | TC-103.3 | Anonymous RPC and storage writes are refused (NFR-03, failure) | 1. As AN, call `share_contact`, `get_contact` and `mark_thread_read` with T1's id. 2. As AN, upload `a.jpg` to `listing-photos`. | Every call is refused (401 or permission denied); no row or file changes. | Not Run |
 | TC-110.1 | Class test task (NFR-10, M-14) | 1. Recruit 5 UC students who have not used Roost. 2. Give each the task card: "Find a room that covers 2027-01-10 to 2027-04-30 and message its host." 3. Time from the first tap to the sent message, with no help. | ≥ 4 of 5 finish within 3 min. | Not Run |
 | TC-111.1 | Uptime over the 7 days before the class test (NFR-11, M-06) | 1. Point the uptime monitor at `/` and one REST read every 5 min, 2027-03-15 to 2027-03-22. | ≥ 1,996 of 2,016 checks return 200. Supabase is on a plan that does not pause. | Blocked (T26) |
+
+### 4.6 Could requirements and REQ-29: smoke cases, run once at M10
+
+| ID | Description | Steps | Expected Result | Status |
+|---|---|---|---|---|
+| TC-015.1 | Unread count updates live (REQ-15; owner Mohamed) | 1. Context A as H1 on `/discover` with T1 fully read. 2. Context B as S1 sends one message in T1. 3. In A, open T1. | Step 2: the bell in A goes from 0 to 1 within 2 s, with no reload. Step 3: it returns to 0, and H1's `read_at` on T1 is within 5 s of now. Mailpit holds 0 new emails (no message alerts this release). | Not Run |
+| TC-016.1 | Rent, bedroom and furnished filters (REQ-16; owner Jovan) | 1. Seed active listings with rent 599, 600, 900 and 901; bedrooms 1, 3, 4 and 5; and one unfurnished. 2. As S1 on `/list`, set rent 600 to 900. 3. Clear it and pick 4+ bedrooms. 4. Clear it and turn on Furnished. | Step 2: only the 600 and 900 listings show. Step 3: only the 4- and 5-bedroom listings show. Step 4: the unfurnished listing is hidden. | Not Run |
+| TC-018.1 | Nearest stops and the stop map (REQ-18; owner Jovan) | 1. Seed a listing at a known coordinate. 2. Open it. 3. Tap the shuttle distance. | Step 2: the shuttle stop shown is the nearest of the 53 stops in `lib/transit.ts` (checked by hand), with distance within ± 0.05 mi. The bus stop is labelled sample data until T21. Step 3: a map opens with 3 markers: stop, listing and campus. | Not Run |
+| TC-024.1 | Save and compare (REQ-24; owner Mohamed) | 1. As S1, save L-A, L-B and one more listing. 2. Open compare with 2, then 3 of them. 3. Try to add a fourth. 4. Sign out and back in. 5. As S2, read S1's `shortlist` rows. | Step 2: each column shows rent, the fee split in dollars, distance and fit. Step 3: refused. Step 4: all 3 are still saved. Step 5: 0 rows. | Not Run |
+| TC-026.1 | Swipe, list and map share filters (REQ-26; owner Mohamed) | 1. On Discover, set Spring and 5 mi. 2. Switch to the list, then the map. 3. On Discover, pass one card by dragging, one with the Like button and one with the → key, then press Undo. | Step 2: the three views show the same set of listings (same count). Step 3: each action moves one card, and Undo restores the last one. | Not Run |
+| TC-027.1 | Live Google rating (REQ-27, CON-09; owner Danvanth) | 1. Open a listing whose company is in `property_groups`. 2. Read the `/api/places/rating` response headers. 3. Read the listing row. 4. On staging, unset `GOOGLE_PLACES_API_KEY` and reload. | Step 1: stars, review count and Google attribution show. Step 2: `Cache-Control: no-store`. Step 3: only `google_place_id` is stored (no rating column). Step 4: the route returns 503 and the listing still renders, without the rating. | Not Run |
+| TC-028.1 | "May be taken" label (REQ-28; owner Jovan) | 1. Set `confirmed_at` to now − 10 days on one listing and now − 10 days − 1 h on another. 2. Open both. 3. As the host, press "Still available" on the second. | Step 2: only the second shows "may be taken". Step 3: the label is gone. | Not Run |
+| TC-029.1 | Suggested questions with a daily cap (REQ-29; owner Team) | 1. Open an active listing and ask for suggested questions. 2. Read the server log of the provider request. 3. Set the day's `est_cost_cents` to the cap and ask again. 4. Search `.next/static` for `LLM_API_KEY`'s value. | Step 1: 3 questions, `source: "llm"`. Step 2: the request contains only the listing's public fields: no email, name, chat text or ratings. Step 3: 3 fallback questions, `source: "fallback"`, and no provider call is logged. Step 4: 0 matches. | Blocked (T27, GQ-15) |
+
+### 4.7 Constraints: inspection and analysis cases, run at sign-off (§8.2)
+
+| ID | Description | Steps | Expected Result | Status |
+|---|---|---|---|---|
+| TC-201.1 | Cost analysis (CON-01; owner Danvanth) | 1. Read the Vercel, Supabase and Google Cloud billing pages for the last full month. 2. Price the launch setup from the providers' current price lists. 3. Read the Google Cloud quota and budget-alert settings. | Step 1: development spend is $0. Step 2: the launch estimate is ≤ $25 per month. Step 3: a daily quota and a budget alert exist on each Google key. Saved as a cost sheet under `evidence/`. | Not Run |
+| TC-202.1 | Privacy and row access review (CON-02; owner Mohamed) | 1. List every RLS policy and SECURITY DEFINER function (`pg_policies`, `pg_proc`). 2. Compare each to TS §3.3 and §3.5. | Each policy and function matches the spec, with no policy wider than stated. TC-102.1 to TC-102.3 and TC-103.1 to TC-103.3 have passed. | Not Run |
+| TC-203.1 | Fair Housing review (CON-03; owner Jovan) | 1. List every filter, roommate question and listing field. 2. Check each against the protected classes in 42 U.S.C. §3604 and Ohio R.C. 4112.02. | No filter or question targets a protected class. TC-005.1 to TC-005.3 have passed. The advisor has signed off the roommate wording (GQ-12). | Not Run |
+| TC-204.1 | Accessibility design review (CON-04; owner Mohamed) | 1. Walk each route and list every gesture and every coloured status. | Every gesture has a button and keyboard alternative, and no status is shown by colour alone. TC-101.1 to TC-101.3 have passed. | Not Run |
+| TC-205.1 | Managed-services inventory (CON-05; owner Danvanth) | 1. List every running service and who patches it. | Only Vercel, Supabase, Google, OpenStreetMap and the SMTP provider; no server that the team patches. | Not Run |
+| TC-206.1 | Identity configuration (CON-06; owner Danvanth) | 1. Read the Supabase Auth provider settings. | Email link is the only provider for real users; no SAML or SSO; the review-account password is disabled after review (T24). | Not Run |
+| TC-207.1 | Schedule tracking (CON-07; owner Jovan) | 1. At each milestone review, compare [Tasklist.md](Tasklist.md) task status with the milestone dates. | Each milestone is met or has a recorded re-plan; M10 is met by 2027-04-09 or the M10–M11 buffer is used with a recorded decision. | Not Run |
+| TC-208.1 | Email path configuration (CON-08; owner Danvanth) | 1. Read the Supabase Auth SMTP and CAPTCHA settings. | Custom SMTP is on (T19), CAPTCHA is on (T22), and TC-109.1 has passed. | Not Run |
+| TC-209.1 | Third-party terms checklist (CON-09; owner Danvanth) | 1. Check the rating route's headers, the `listings` columns, the attribution on screen and the geocode route's code. | Ratings are `no-store`; only Place IDs are stored; Google attribution is shown; Nominatim is called server-side with a User-Agent, at most 1 request per second, cached 24 h. | Not Run |
 
 ## 5. Test Environment
 

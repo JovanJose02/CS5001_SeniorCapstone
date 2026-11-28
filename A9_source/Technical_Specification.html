@@ -41,7 +41,7 @@ a { color: #1a4f9c; text-decoration: none; }
 </tr>
 <tr>
 <td>Document version</td>
-<td>2.0 (2026-10-28)</td>
+<td>2.0.2 (2026-11-28)</td>
 </tr>
 <tr>
 <td>Traces to</td>
@@ -82,6 +82,12 @@ a { color: #1a4f9c; text-decoration: none; }
 <td>2026-11-04</td>
 <td>§6 Test Case column: each reserved TC-0nn / TC-1nn ID is now a group whose cases are numbered TC-0nn.1, TC-0nn.2, … in <a href="Test_Plan.md">Test_Plan.md</a> v1.0. No ID renumbered or added outside the reserved scheme. Could rows (TC-015, -016, -018, -024, -026 to -029) are covered by the M10 smoke pass only; CON rows (TC-2nn) by inspection at sign-off. Closes GQ-10.</td>
 <td>Mohamed Aidja</td>
+</tr>
+<tr>
+<td>2.0.2</td>
+<td>2026-11-28</td>
+<td>Final-report reconciliation. REQ-29 is no longer orphaned: a provisional design is added as §3.7 (new external E6 LLM provider), and its §6 row now names that design. §6 Test Case column points to the written cases in <a href="Test_Plan.md">Test_Plan.md</a> v1.1, which adds smoke cases for every Could requirement (TC-015.1 to TC-029.1) and an inspection case for every constraint (TC-201.1 to TC-209.1). No requirement ID added, removed or renumbered.</td>
+<td>Jovan Jose Asker Fredy</td>
 </tr>
 <tr>
 <td>2.1</td>
@@ -185,6 +191,11 @@ a { color: #1a4f9c; text-decoration: none; }
 <td>New: E4 Google Maps Platform, E5 OpenStreetMap</td>
 <td>Places API (New), Maps JS; Nominatim geocoding and Leaflet tiles</td>
 <td>Built</td>
+</tr>
+<tr>
+<td>New: E6 LLM provider (REQ-29)</td>
+<td><code>/api/suggest</code> route and <code>llm_usage</code> daily counter (§3.7)</td>
+<td>Designed, provisional until GQ-15</td>
 </tr>
 </tbody>
 </table>
@@ -513,6 +524,16 @@ a { color: #1a4f9c; text-decoration: none; }
 <li><strong>Fail-closed by construction:</strong> if the trigger errors, the insert fails and no active row can exist (NFR-04).</li>
 <li><strong>Staff release or removal</strong> (REQ-09) goes through a staff-only RPC that writes <code>reviewed_by</code> and <code>reviewed_at</code>. Tasks T4, T8 and T23.</li>
 </ul>
+<h3>3.7 Designed, not built: suggested questions (REQ-29)</h3>
+<p>This design is <strong>provisional</strong>. The advisor still has to say what text may leave Roost and what the cap is (GQ-15), and the numbers below are placeholders until then. Task T27.</p>
+<ul>
+<li><strong>Where it runs:</strong> a fourth Next.js API route, <code>GET /api/suggest?listing=&lt;id&gt;</code> (Bearer required, <code>requireUser()</code>, 10 requests per user per minute), next to the three in §3.3. The provider key lives only in a Vercel environment variable (<code>LLM_API_KEY</code>), never in the shipped JavaScript (NFR-12).</li>
+<li><strong>What is sent:</strong> only the listing's public fields: title, rent, dates, unit and transfer type, fee and split, amenities. Chat text, emails, names and roommate ratings are never sent.</li>
+<li><strong>What comes back:</strong> <code>200 {questions: [string × 3], source: "llm" | "fallback"}</code>.</li>
+<li><strong>Spending cap:</strong> a staff-only <code>llm_usage</code> table (<code>day date PK, calls int, est_cost_cents int</code>), updated by the route with the service role. When <code>est_cost_cents</code> reaches the daily cap (placeholder: 50 cents), the route skips the provider and returns three fixed questions from <code>lib/copy.ts</code> with <code>source: "fallback"</code>.</li>
+<li><strong>Errors:</strong> 401 <code>sign_in_required</code>; 429 <code>slow_down</code>; 404 <code>not_found</code> for a listing that is not active; a provider failure returns the fallback questions, never an error page.</li>
+<li><strong>Component:</strong> C1 Web Client (the button and list) plus the new external E6 LLM provider.</li>
+</ul>
 <h2>4. Technology Stack</h2>
 <table>
 <thead>
@@ -659,7 +680,7 @@ a { color: #1a4f9c; text-decoration: none; }
 </tbody>
 </table>
 <h2>6. Traceability Matrix</h2>
-<p>Status: <strong>In progress</strong> = built in the prototype at <code>71d351b</code>, with Week 10 verification pending. <strong>Designed</strong> = specified (D0 to D2 or §3.6) but not built. <strong>Planned</strong> = not yet designed. Test IDs: REQ-nn → TC-0nn, NFR-nn → TC-1nn, CON-nn → TC-2nn. Each is a group of cases in <a href="Test_Plan.md">Test_Plan.md</a> §4 (TC-0nn.1, TC-0nn.2, …); v2.0.1.</p>
+<p>Status: <strong>In progress</strong> = built in the prototype at <code>71d351b</code>, with Week 10 verification pending. <strong>Designed</strong> = specified (D0 to D2, §3.6 or §3.7) but not built. <strong>Planned</strong> = not yet designed. Test IDs: REQ-nn → TC-0nn, NFR-nn → TC-1nn, CON-nn → TC-2nn. Each is a group of cases in <a href="Test_Plan.md">Test_Plan.md</a> §4 (TC-0nn.1, TC-0nn.2, …); v2.0.1, written cases for every group in Test Plan v1.1.</p>
 <table>
 <thead>
 <tr>
@@ -842,8 +863,8 @@ a { color: #1a4f9c; text-decoration: none; }
 <tr>
 <td>REQ-29</td>
 <td>LLM suggested questions with a spending cap</td>
-<td><strong>ORPHANED</strong>: no D0 to D2 element; design waits for the advisor's policy and cap (GQ-15), then T27</td>
-<td>Planned</td>
+<td>D0 C1 → §3.7 <code>/api/suggest</code>, E6 LLM provider, <code>llm_usage</code> daily cap (provisional until GQ-15; T27)</td>
+<td>Designed</td>
 <td>TC-029</td>
 </tr>
 <tr>
@@ -988,7 +1009,7 @@ a { color: #1a4f9c; text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p>REQ-11 to REQ-14 and NFR-07 are withdrawn (RD v2.0) and have no rows. <strong>Orphaned: 1 (REQ-29)</strong>, explained above.</p>
+<p>REQ-11 to REQ-14 and NFR-07 are withdrawn (RD v2.0) and have no rows. <strong>Orphaned: 0</strong> (v2.0.2; REQ-29 now has the provisional design in §3.7). Every TC group above has at least one written case in <a href="Test_Plan.md">Test_Plan.md</a> v1.1 §4.</p>
 <h2>7. Design Changes Since the Week 7 Review (D2, 2026-10-14)</h2>
 <table>
 <thead>
@@ -1084,4 +1105,4 @@ a { color: #1a4f9c; text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p>Suggested agenda for the draft review: (1) Are REQ-05 and NFR-04 (screening) right as Must even though they are not built yet? (2) The CON-01 budget change ($7 → about $25 per month at launch). (3) GQ-11 to GQ-15 and GQ-18. (4) The orphaned REQ-29.</p></body></html>
+<p>Suggested agenda for the draft review: (1) Are REQ-05 and NFR-04 (screening) right as Must even though they are not built yet? (2) The CON-01 budget change ($7 → about $25 per month at launch). (3) GQ-11 to GQ-15 and GQ-18. (4) The provisional REQ-29 design (§3.7) and its cap.</p></body></html>

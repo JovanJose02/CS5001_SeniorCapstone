@@ -5,7 +5,7 @@
 | Project | Roost, a verified student sublease marketplace for UC |
 | Course | CS5001 Senior Design I, Assignment 9 (Week 9) |
 | Team members | Danvanth Vanganuri, Jovan Jose Asker Fredy, Mohamed Aidja |
-| Document version | 2.0 (2026-10-28) |
+| Document version | 2.0.2 (2026-11-28) |
 | Traces to | [Requirements_Document.md](Requirements_Document.md) **v2.0 (2026-10-28)**. All REQ, NFR, CON and glossary terms have the meanings given there. |
 | Describes | the Roost prototype, [roost-uc-sublease](https://github.com/trivinity/roost-uc-sublease) commit `71d351b` (2026-10-26), plus the designed-but-unbuilt items marked **Designed**. |
 
@@ -18,6 +18,7 @@
 | 1.0 | 2026-10-28 | First issue, consolidated from D0, D1 and D2 against RD v1.0 (Node/Express backend, outbox, Render). Not submitted. | Jovan Jose Asker Fredy |
 | 2.0 | 2026-10-28 | Rewritten to describe the prototype that the team built and the advisor reviewed: Next.js on Vercel, Supabase (Auth, Postgres with RLS, Realtime, Storage, pg_cron), an Expo phone app. Traces to RD v2.0. The D0 to D2 components are mapped to the prototype in §2.1. Fair Housing screening is re-hosted from the C4 module to a database trigger (§3.6). All design changes since the Week 7 review are logged in §7. | Jovan Jose Asker Fredy |
 | 2.0.1 | 2026-11-04 | §6 Test Case column: each reserved TC-0nn / TC-1nn ID is now a group whose cases are numbered TC-0nn.1, TC-0nn.2, … in [Test_Plan.md](Test_Plan.md) v1.0. No ID renumbered or added outside the reserved scheme. Could rows (TC-015, -016, -018, -024, -026 to -029) are covered by the M10 smoke pass only; CON rows (TC-2nn) by inspection at sign-off. Closes GQ-10. | Mohamed Aidja |
+| 2.0.2 | 2026-11-28 | Final-report reconciliation. REQ-29 is no longer orphaned: a provisional design is added as §3.7 (new external E6 LLM provider), and its §6 row now names that design. §6 Test Case column points to the written cases in [Test_Plan.md](Test_Plan.md) v1.1, which adds smoke cases for every Could requirement (TC-015.1 to TC-029.1) and an inspection case for every constraint (TC-201.1 to TC-209.1). No requirement ID added, removed or renumbered. | Jovan Jose Asker Fredy |
 | 2.1 | _pending_ | Edits from the advisor review of these drafts (§8). | _TBD_ |
 
 ## 2. Architecture Summary
@@ -62,6 +63,7 @@ Roost is a **client-server web application on a backend-as-a-service**. There is
 | G3 Logging and audit | Supabase and Vercel platform logs; `reports` table; no staff audit log yet (T23) | Partly built |
 | E3 Managed SQL | Supabase Postgres | Built |
 | New: E4 Google Maps Platform, E5 OpenStreetMap | Places API (New), Maps JS; Nominatim geocoding and Leaflet tiles | Built |
+| New: E6 LLM provider (REQ-29) | `/api/suggest` route and `llm_usage` daily counter (§3.7) | Designed, provisional until GQ-15 |
 
 ## 3. Interfaces and Data Formats
 
@@ -163,6 +165,17 @@ Roost is a **client-server web application on a backend-as-a-service**. There is
 - **Fail-closed by construction:** if the trigger errors, the insert fails and no active row can exist (NFR-04).
 - **Staff release or removal** (REQ-09) goes through a staff-only RPC that writes `reviewed_by` and `reviewed_at`. Tasks T4, T8 and T23.
 
+### 3.7 Designed, not built: suggested questions (REQ-29)
+
+This design is **provisional**. The advisor still has to say what text may leave Roost and what the cap is (GQ-15), and the numbers below are placeholders until then. Task T27.
+
+- **Where it runs:** a fourth Next.js API route, `GET /api/suggest?listing=<id>` (Bearer required, `requireUser()`, 10 requests per user per minute), next to the three in §3.3. The provider key lives only in a Vercel environment variable (`LLM_API_KEY`), never in the shipped JavaScript (NFR-12).
+- **What is sent:** only the listing's public fields: title, rent, dates, unit and transfer type, fee and split, amenities. Chat text, emails, names and roommate ratings are never sent.
+- **What comes back:** `200 {questions: [string × 3], source: "llm" | "fallback"}`.
+- **Spending cap:** a staff-only `llm_usage` table (`day date PK, calls int, est_cost_cents int`), updated by the route with the service role. When `est_cost_cents` reaches the daily cap (placeholder: 50 cents), the route skips the provider and returns three fixed questions from `lib/copy.ts` with `source: "fallback"`.
+- **Errors:** 401 `sign_in_required`; 429 `slow_down`; 404 `not_found` for a listing that is not active; a provider failure returns the fallback questions, never an error page.
+- **Component:** C1 Web Client (the button and list) plus the new external E6 LLM provider.
+
 ## 4. Technology Stack
 
 | Layer | Choice | Justification (requirement or constraint IDs) |
@@ -199,7 +212,7 @@ Roost is a **client-server web application on a backend-as-a-service**. There is
 
 ## 6. Traceability Matrix
 
-Status: **In progress** = built in the prototype at `71d351b`, with Week 10 verification pending. **Designed** = specified (D0 to D2 or §3.6) but not built. **Planned** = not yet designed. Test IDs: REQ-nn → TC-0nn, NFR-nn → TC-1nn, CON-nn → TC-2nn. Each is a group of cases in [Test_Plan.md](Test_Plan.md) §4 (TC-0nn.1, TC-0nn.2, …); v2.0.1.
+Status: **In progress** = built in the prototype at `71d351b`, with Week 10 verification pending. **Designed** = specified (D0 to D2, §3.6 or §3.7) but not built. **Planned** = not yet designed. Test IDs: REQ-nn → TC-0nn, NFR-nn → TC-1nn, CON-nn → TC-2nn. Each is a group of cases in [Test_Plan.md](Test_Plan.md) §4 (TC-0nn.1, TC-0nn.2, …); v2.0.1, written cases for every group in Test Plan v1.1.
 
 | Req ID | Description | Design Component (D0/D1/D2) | Status | Test Case |
 |---|---|---|---|---|
@@ -227,7 +240,7 @@ Status: **In progress** = built in the prototype at `71d351b`, with Week 10 veri
 | REQ-26 | Swipe deck, list and map with shared filters | D0 C1 (D-08) → `swipe-deck.tsx`, `/list`, Leaflet map | In progress | TC-026 |
 | REQ-27 | Live Google rating of the property company | D0 C1 → `/api/places/*`, `property_groups` | In progress | TC-027 |
 | REQ-28 | "May be taken" after 10 days unconfirmed | D2 GQ-03 (listing lifecycle) → `confirmed_at`, `freshness()` | In progress | TC-028 |
-| REQ-29 | LLM suggested questions with a spending cap | **ORPHANED**: no D0 to D2 element; design waits for the advisor's policy and cap (GQ-15), then T27 | Planned | TC-029 |
+| REQ-29 | LLM suggested questions with a spending cap | D0 C1 → §3.7 `/api/suggest`, E6 LLM provider, `llm_usage` daily cap (provisional until GQ-15; T27) | Designed | TC-029 |
 | NFR-01 | WCAG 2.1 AA, 0 axe violations, screen-reader pass | D0 I1; D2 Part 2.2 → reduced-motion support; full pass is T17 | In progress | TC-101 |
 | NFR-02 | No email exposed without Share | D2 R-05, EC-G3-03 → RLS, `get_contact` | In progress | TC-102 |
 | NFR-03 | RLS everywhere; anonymous refused; 28 checks pass | D2 G1 → RLS policies, `rls-checks.sql` | In progress | TC-103 |
@@ -249,7 +262,7 @@ Status: **In progress** = built in the prototype at `71d351b`, with Week 10 veri
 | CON-08 | Authenticated email to UC Mail | D0 E2, I14 → custom SMTP, CAPTCHA (T19, T22) | Designed | TC-208 |
 | CON-09 | Google and OSM terms | D0 C1 (new external E4/E5) → `no-store` routes, Place-ID-only column | In progress | TC-209 (inspection) |
 
-REQ-11 to REQ-14 and NFR-07 are withdrawn (RD v2.0) and have no rows. **Orphaned: 1 (REQ-29)**, explained above.
+REQ-11 to REQ-14 and NFR-07 are withdrawn (RD v2.0) and have no rows. **Orphaned: 0** (v2.0.2; REQ-29 now has the provisional design in §3.7). Every TC group above has at least one written case in [Test_Plan.md](Test_Plan.md) v1.1 §4.
 
 ## 7. Design Changes Since the Week 7 Review (D2, 2026-10-14)
 
@@ -274,4 +287,4 @@ REQ-11 to REQ-14 and NFR-07 are withdrawn (RD v2.0) and have no rows. **Orphaned
 | 2026-10-25 | Decision | Chat privacy: encryption in transit and at rest with 30-day retention is enough; no end-to-end encryption; server access limited to authorized staff | REQ-22; E2EE on the Won't list; GQ-13 narrowed to UC's retention rule |
 | _____ | Review of RD v2.0 and TS v2.0 drafts (bring the §6 matrix) | _____ | _Log as v2.1_ |
 
-Suggested agenda for the draft review: (1) Are REQ-05 and NFR-04 (screening) right as Must even though they are not built yet? (2) The CON-01 budget change ($7 → about $25 per month at launch). (3) GQ-11 to GQ-15 and GQ-18. (4) The orphaned REQ-29.
+Suggested agenda for the draft review: (1) Are REQ-05 and NFR-04 (screening) right as Must even though they are not built yet? (2) The CON-01 budget change ($7 → about $25 per month at launch). (3) GQ-11 to GQ-15 and GQ-18. (4) The provisional REQ-29 design (§3.7) and its cap.

@@ -1,0 +1,29 @@
+digraph Fig2_D1_Components {
+  graph [fontname="Helvetica", rankdir=TB, labelloc=t, labeljust=l, nodesep=0.3, ranksep=0.55, pad=0.25,
+         label=<<B><FONT POINT-SIZE="15">Roost: Figure 2 (D1 level, current): D2 components mapped to the prototype</FONT></B><BR ALIGN="LEFT"/><FONT POINT-SIZE="10">Component IDs and names are the ones in D2 Figure 1 and Technical Specification §2.1. Each box gives the prototype element that now does the job.<BR ALIGN="LEFT"/>Blue = built; light blue = partly built; orange dashed = designed, not built; grey = withdrawn. Ix = interface ID from D0 to D2.</FONT><BR ALIGN="LEFT"/>>];
+  node [fontname="Helvetica", fontsize=10.5, shape=box, style="rounded,filled", fillcolor="#DCE6F5", color="#3B5B92"];
+  edge [fontname="Helvetica", fontsize=9.5, color="#333333"];
+  C1 [label="C1 Web Client\nuc-sublease/app/* (Next.js)\nswipe deck, list, map, post, chat, compare"];
+  subgraph cluster_db { label="Rules enforced inside Supabase (replaces D2's backend monolith)"; style="rounded,dotted"; color="#555555"; fontsize=10.5;
+    C2 [label="C2 Identity\nSupabase Auth link, handle_new_user,\nemail_allowlist"];
+    C3 [label="C3 Listing\nlistings: CHECKs, before-insert trigger,\nstatus active | rented | removed"];
+    C4 [label="C4 Compliance Screener\nscreening trigger + phrase_list\n(TS §3.6; T4, T8)", style="rounded,dashed,filled", fillcolor="#FFF1E0", color="#C26A00"];
+    C6 [label="C6 Messaging\nthreads, messages, Realtime,\nshare_contact, get_contact, pg_cron"];
+    G1 [label="G1 Auth middleware\nJWT + RLS on every table;\nrequireUser() in API routes", fillcolor="#E6E6E6", color="#666666"];
+  }
+  C5 [label="C5 Search & Match\nfilterListings(), rankByFit()\n(in the browser)"];
+  C7 [label="C7 Approval\nwithdrawn: landlord_consent CHECK\nand fee split (REQ-20)", style="rounded,filled", fillcolor="#F2F2F2", color="#AAAAAA", fontcolor="#888888"];
+  C8 [label="C8 Notification\nAuth email only;\ncustom SMTP pending (T19)", fillcolor="#EEF3FA"];
+  G2 [label="G2 Configuration\nVercel/Supabase env vars,\nlib/config.ts, migrations 001–007", fillcolor="#E6E6E6", color="#666666"];
+  G3 [label="G3 Logging & audit\nplatform logs, reports table;\nstaff audit is T23", fillcolor="#EEF3FA", color="#666666"];
+  E3 [label="E3 Managed SQL\nSupabase Postgres", style="rounded,dashed", fillcolor=white, color="#777777"];
+  E45 [label="E4 Google, E5 OSM\nvia /api/* routes", style="rounded,dashed", fillcolor=white, color="#777777"];
+  C1 -> C2 [label="I2"]; C1 -> C3 [label="I3"]; C1 -> C5 [label="I4 (in-process)"]; C1 -> C6 [label="I5 + Realtime"];
+  C3 -> C4 [label="I7 (designed)", style=dashed, color="#C26A00"];
+  C5 -> C3 [label="reads active rows\nthat RLS returns"];
+  C2 -> C8 [label="I10 / I13"];
+  C1 -> E45 [label="Bearer JWT"];
+  G1 -> C3 [style=dotted, label="I18"]; G1 -> C6 [style=dotted]; G1 -> C2 [style=dotted];
+  C3 -> E3 [label="I15"]; C6 -> E3 [label="I15"];
+  C1 -> C7 [style=invis];
+}

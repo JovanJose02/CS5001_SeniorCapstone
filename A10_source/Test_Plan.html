@@ -45,7 +45,7 @@ a { color: #1a4f9c; text-decoration: none; }
 </tr>
 <tr>
 <td>Document version</td>
-<td>1.0 draft (2026-11-04)</td>
+<td>1.1 (2026-11-28)</td>
 </tr>
 <tr>
 <td>Traces to</td>
@@ -61,6 +61,7 @@ a { color: #1a4f9c; text-decoration: none; }
 </tr>
 </tbody>
 </table>
+<p><strong>Version history.</strong> 1.0 draft (2026-11-04): first issue, 59 cases. 1.1 (2026-11-28): final-report reconciliation. Adds §4.6 (one smoke case for each Could requirement and for REQ-29) and §4.7 (one inspection case for each constraint CON-01 to CON-09), so that every requirement ID in TS v2.0.2 §6 has at least one written case. The existing cases are unchanged. Now 76 cases.</p>
 <p><strong>Test case numbering.</strong> TS §6 reserves one test ID per requirement: REQ-nn → TC-0nn, NFR-nn → TC-1nn (GQ-10). This plan keeps those IDs as <strong>groups</strong> and numbers the cases inside each group: TC-004.1, TC-004.2, and so on. No ID was renumbered. The change is logged in TS v2.0.1 and closes GQ-10.</p>
 <hr />
 <h2>1. Scope</h2>
@@ -133,16 +134,16 @@ a { color: #1a4f9c; text-decoration: none; }
 <td>It became CON-01.</td>
 </tr>
 <tr>
-<td>Could requirements REQ-15, REQ-16, REQ-18, REQ-24, REQ-26, REQ-27, REQ-28</td>
-<td>Low risk, and the release passes without them (RD §7). They are covered only by one scripted smoke pass at M10 (§7). A failure there is logged as a Sev-3 defect, and the plan can still pass.</td>
+<td>Full coverage of the Could requirements REQ-15, REQ-16, REQ-18, REQ-24, REQ-26, REQ-27, REQ-28</td>
+<td>Low risk, and the release passes without them (RD §7). Each has one smoke case in §4.6, run once at M10 (§7). A failure there is logged as a Sev-3 defect, and the plan can still pass.</td>
 </tr>
 <tr>
 <td>REQ-29 (LLM suggested questions)</td>
-<td>Orphaned: no design until the advisor answers GQ-15 (TS §6). Cases are written when T27 starts.</td>
+<td>The design is provisional (TS §3.7) until the advisor answers GQ-15. TC-029.1 in §4.6 is Blocked until T27; more cases are added when T27 starts.</td>
 </tr>
 <tr>
-<td>CON-01 to CON-09 (TC-2nn)</td>
-<td>These are verified by inspection or analysis at the project sign-off (§8.2), not by executed test cases. CON-02, CON-03 and CON-04 are tested through NFR-02, REQ-05 and NFR-01.</td>
+<td>Automated tests of CON-01 to CON-09</td>
+<td>Constraints are verified by the inspection and analysis cases in §4.7 at the project sign-off (§8.2). CON-02, CON-03 and CON-04 are also tested through NFR-02, REQ-05 and NFR-01.</td>
 </tr>
 <tr>
 <td>Known limitation: straight-line distance (A-03)</td>
@@ -955,6 +956,153 @@ a { color: #1a4f9c; text-decoration: none; }
 <td>1. Point the uptime monitor at <code>/</code> and one REST read every 5 min, 2027-03-15 to 2027-03-22.</td>
 <td>≥ 1,996 of 2,016 checks return 200. Supabase is on a plan that does not pause.</td>
 <td>Blocked (T26)</td>
+</tr>
+</tbody>
+</table>
+<h3>4.6 Could requirements and REQ-29: smoke cases, run once at M10</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Description</th>
+<th>Steps</th>
+<th>Expected Result</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-015.1</td>
+<td>Unread count updates live (REQ-15; owner Mohamed)</td>
+<td>1. Context A as H1 on <code>/discover</code> with T1 fully read. 2. Context B as S1 sends one message in T1. 3. In A, open T1.</td>
+<td>Step 2: the bell in A goes from 0 to 1 within 2 s, with no reload. Step 3: it returns to 0, and H1's <code>read_at</code> on T1 is within 5 s of now. Mailpit holds 0 new emails (no message alerts this release).</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-016.1</td>
+<td>Rent, bedroom and furnished filters (REQ-16; owner Jovan)</td>
+<td>1. Seed active listings with rent 599, 600, 900 and 901; bedrooms 1, 3, 4 and 5; and one unfurnished. 2. As S1 on <code>/list</code>, set rent 600 to 900. 3. Clear it and pick 4+ bedrooms. 4. Clear it and turn on Furnished.</td>
+<td>Step 2: only the 600 and 900 listings show. Step 3: only the 4- and 5-bedroom listings show. Step 4: the unfurnished listing is hidden.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-018.1</td>
+<td>Nearest stops and the stop map (REQ-18; owner Jovan)</td>
+<td>1. Seed a listing at a known coordinate. 2. Open it. 3. Tap the shuttle distance.</td>
+<td>Step 2: the shuttle stop shown is the nearest of the 53 stops in <code>lib/transit.ts</code> (checked by hand), with distance within ± 0.05 mi. The bus stop is labelled sample data until T21. Step 3: a map opens with 3 markers: stop, listing and campus.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-024.1</td>
+<td>Save and compare (REQ-24; owner Mohamed)</td>
+<td>1. As S1, save L-A, L-B and one more listing. 2. Open compare with 2, then 3 of them. 3. Try to add a fourth. 4. Sign out and back in. 5. As S2, read S1's <code>shortlist</code> rows.</td>
+<td>Step 2: each column shows rent, the fee split in dollars, distance and fit. Step 3: refused. Step 4: all 3 are still saved. Step 5: 0 rows.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-026.1</td>
+<td>Swipe, list and map share filters (REQ-26; owner Mohamed)</td>
+<td>1. On Discover, set Spring and 5 mi. 2. Switch to the list, then the map. 3. On Discover, pass one card by dragging, one with the Like button and one with the → key, then press Undo.</td>
+<td>Step 2: the three views show the same set of listings (same count). Step 3: each action moves one card, and Undo restores the last one.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-027.1</td>
+<td>Live Google rating (REQ-27, CON-09; owner Danvanth)</td>
+<td>1. Open a listing whose company is in <code>property_groups</code>. 2. Read the <code>/api/places/rating</code> response headers. 3. Read the listing row. 4. On staging, unset <code>GOOGLE_PLACES_API_KEY</code> and reload.</td>
+<td>Step 1: stars, review count and Google attribution show. Step 2: <code>Cache-Control: no-store</code>. Step 3: only <code>google_place_id</code> is stored (no rating column). Step 4: the route returns 503 and the listing still renders, without the rating.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-028.1</td>
+<td>"May be taken" label (REQ-28; owner Jovan)</td>
+<td>1. Set <code>confirmed_at</code> to now − 10 days on one listing and now − 10 days − 1 h on another. 2. Open both. 3. As the host, press "Still available" on the second.</td>
+<td>Step 2: only the second shows "may be taken". Step 3: the label is gone.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-029.1</td>
+<td>Suggested questions with a daily cap (REQ-29; owner Team)</td>
+<td>1. Open an active listing and ask for suggested questions. 2. Read the server log of the provider request. 3. Set the day's <code>est_cost_cents</code> to the cap and ask again. 4. Search <code>.next/static</code> for <code>LLM_API_KEY</code>'s value.</td>
+<td>Step 1: 3 questions, <code>source: "llm"</code>. Step 2: the request contains only the listing's public fields: no email, name, chat text or ratings. Step 3: 3 fallback questions, <code>source: "fallback"</code>, and no provider call is logged. Step 4: 0 matches.</td>
+<td>Blocked (T27, GQ-15)</td>
+</tr>
+</tbody>
+</table>
+<h3>4.7 Constraints: inspection and analysis cases, run at sign-off (§8.2)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Description</th>
+<th>Steps</th>
+<th>Expected Result</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-201.1</td>
+<td>Cost analysis (CON-01; owner Danvanth)</td>
+<td>1. Read the Vercel, Supabase and Google Cloud billing pages for the last full month. 2. Price the launch setup from the providers' current price lists. 3. Read the Google Cloud quota and budget-alert settings.</td>
+<td>Step 1: development spend is $0. Step 2: the launch estimate is ≤ $25 per month. Step 3: a daily quota and a budget alert exist on each Google key. Saved as a cost sheet under <code>evidence/</code>.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-202.1</td>
+<td>Privacy and row access review (CON-02; owner Mohamed)</td>
+<td>1. List every RLS policy and SECURITY DEFINER function (<code>pg_policies</code>, <code>pg_proc</code>). 2. Compare each to TS §3.3 and §3.5.</td>
+<td>Each policy and function matches the spec, with no policy wider than stated. TC-102.1 to TC-102.3 and TC-103.1 to TC-103.3 have passed.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-203.1</td>
+<td>Fair Housing review (CON-03; owner Jovan)</td>
+<td>1. List every filter, roommate question and listing field. 2. Check each against the protected classes in 42 U.S.C. §3604 and Ohio R.C. 4112.02.</td>
+<td>No filter or question targets a protected class. TC-005.1 to TC-005.3 have passed. The advisor has signed off the roommate wording (GQ-12).</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-204.1</td>
+<td>Accessibility design review (CON-04; owner Mohamed)</td>
+<td>1. Walk each route and list every gesture and every coloured status.</td>
+<td>Every gesture has a button and keyboard alternative, and no status is shown by colour alone. TC-101.1 to TC-101.3 have passed.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-205.1</td>
+<td>Managed-services inventory (CON-05; owner Danvanth)</td>
+<td>1. List every running service and who patches it.</td>
+<td>Only Vercel, Supabase, Google, OpenStreetMap and the SMTP provider; no server that the team patches.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-206.1</td>
+<td>Identity configuration (CON-06; owner Danvanth)</td>
+<td>1. Read the Supabase Auth provider settings.</td>
+<td>Email link is the only provider for real users; no SAML or SSO; the review-account password is disabled after review (T24).</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-207.1</td>
+<td>Schedule tracking (CON-07; owner Jovan)</td>
+<td>1. At each milestone review, compare <a href="Tasklist.md">Tasklist.md</a> task status with the milestone dates.</td>
+<td>Each milestone is met or has a recorded re-plan; M10 is met by 2027-04-09 or the M10–M11 buffer is used with a recorded decision.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-208.1</td>
+<td>Email path configuration (CON-08; owner Danvanth)</td>
+<td>1. Read the Supabase Auth SMTP and CAPTCHA settings.</td>
+<td>Custom SMTP is on (T19), CAPTCHA is on (T22), and TC-109.1 has passed.</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>TC-209.1</td>
+<td>Third-party terms checklist (CON-09; owner Danvanth)</td>
+<td>1. Check the rating route's headers, the <code>listings</code> columns, the attribution on screen and the geocode route's code.</td>
+<td>Ratings are <code>no-store</code>; only Place IDs are stored; Google attribution is shown; Nominatim is called server-side with a User-Agent, at most 1 request per second, cached 24 h.</td>
+<td>Not Run</td>
 </tr>
 </tbody>
 </table>

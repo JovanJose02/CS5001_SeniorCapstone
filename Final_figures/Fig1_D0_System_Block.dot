@@ -1,0 +1,36 @@
+digraph Fig1_D0_System_Block {
+  graph [fontname="Helvetica", rankdir=LR, labelloc=t, labeljust=l, nodesep=0.35, ranksep=0.7, pad=0.25,
+         label=<<B><FONT POINT-SIZE="15">Roost: Figure 1 (D0 level, current): system block diagram</FONT></B><BR ALIGN="LEFT"/><FONT POINT-SIZE="10">Matches Technical Specification v2.0.2 §2. Blue = built; white dashed = external service; orange dashed = designed, not built.<BR ALIGN="LEFT"/>Arrows point from caller to callee; the reply returns on the same arrow. Every arrow is HTTPS/TLS.</FONT><BR ALIGN="LEFT"/>>];
+  node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#DCE6F5", color="#3B5B92"];
+  edge [fontname="Helvetica", fontsize=9.5, color="#333333"];
+  users [shape=ellipse, fillcolor="#FFF3B0", color="#8A7A20", label="UC hosts and seekers\n(@mail.uc.edu, @uc.edu)"];
+  staff [shape=ellipse, fillcolor="#FFF3B0", color="#8A7A20", label="Staff\n(allowlisted)"];
+  subgraph cluster_vercel { label="Vercel (Hobby)"; style="rounded"; color="#555555"; fontsize=11;
+    web [label="C1 Web Client\nNext.js 16, React 19"];
+    api [label="API routes\n/api/geocode\n/api/places/search\n/api/places/rating"];
+    suggest [label="/api/suggest\n(REQ-29, TS §3.7)", style="rounded,dashed", fillcolor="#FFF1E0", color="#C26A00"];
+  }
+  phone [label="C1 Phone app (Expo)\nlocal demo data until T20", style="rounded,dashed,filled", fillcolor="#FFF1E0", color="#C26A00"];
+  subgraph cluster_supa { label="Supabase (Free; Pro before launch)"; style="rounded"; color="#555555"; fontsize=11;
+    auth [label="Auth\nemail link + domain trigger"];
+    db [label="Postgres\n8 tables, RLS on all,\ntriggers, RPCs"];
+    rt [label="Realtime\n(chat)"];
+    st [label="Storage\nlisting-photos"];
+    cron [label="pg_cron\n30-day chat deletion"];
+  }
+  node [style="rounded,dashed", fillcolor=white, color="#777777"];
+  smtp [label="E1 SMTP provider\n(custom SMTP, T19)"]; ucmail [label="E2 UC Mail\ninboxes"];
+  google [label="E4 Google Maps Platform\nPlaces API, Maps JS"]; osm [label="E5 OpenStreetMap\nNominatim, tiles"];
+  llm [label="E6 LLM provider\n(designed)", color="#C26A00"];
+  users -> web [label="I1 browser"]; staff -> db [label="SQL console\n(review queue: T23)", style=dashed];
+  users -> phone [style=dashed];
+  web -> auth [label="I2 sign-in link"]; web -> db [label="I3–I6 PostgREST + JWT"];
+  web -> rt [label="WebSocket"]; web -> st [label="photo upload"];
+  web -> api [label="Bearer JWT"]; web -> suggest [style=dashed];
+  web -> osm [label="map tiles"]; web -> google [label="stop map"];
+  api -> osm [label="geocode"]; api -> google [label="ratings"];
+  suggest -> llm [style=dashed, color="#C26A00"];
+  auth -> smtp [label="I13"]; smtp -> ucmail [label="I14 SMTP"];
+  cron -> db [label="nightly 03:17 UTC"];
+  phone -> db [label="T20", style=dashed, color="#C26A00"];
+}

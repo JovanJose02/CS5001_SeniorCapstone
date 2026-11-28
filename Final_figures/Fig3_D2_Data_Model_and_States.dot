@@ -1,0 +1,32 @@
+digraph Fig3_D2_Data_Model_and_States {
+  graph [fontname="Helvetica", rankdir=LR, labelloc=t, labeljust=l, nodesep=0.35, ranksep=0.8, pad=0.25,
+         label=<<B><FONT POINT-SIZE="15">Roost: Figure 3 (D2 level, current): data model and listing states</FONT></B><BR ALIGN="LEFT"/><FONT POINT-SIZE="10">Tables in Supabase Postgres, public schema (TS §3.5). PK = primary key, UQ = unique, FK arrows point to the referenced table. Every table has RLS.<BR ALIGN="LEFT"/>Orange = designed in TS §3.6 or §3.7, not built yet.</FONT><BR ALIGN="LEFT"/>>];
+  node [fontname="Helvetica", fontsize=9.5, shape=plain];
+  edge [fontname="Helvetica", fontsize=9, color="#3B5B92"];
+  users [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#777777"><TR><TD BGCOLOR="#EEEEEE"><B>auth.users</B> (Supabase)</TD></TR><TR><TD ALIGN="LEFT">id PK, email</TD></TR></TABLE>>];
+  profiles [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#3B5B92"><TR><TD BGCOLOR="#DCE6F5"><B>profiles</B></TD></TR><TR><TD ALIGN="LEFT">id PK → auth.users<BR ALIGN="LEFT"/>email, display_name<BR ALIGN="LEFT"/>prefs JSONB, prefs_asked, onboarded<BR ALIGN="LEFT"/><I>created by trigger; self-only</I><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  listings [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#3B5B92"><TR><TD BGCOLOR="#DCE6F5"><B>listings</B></TD></TR><TR><TD ALIGN="LEFT">id PK, owner_id → auth.users (null = sample)<BR ALIGN="LEFT"/>title 3–120, rent 1–20000, start/end (end &gt; start)<BR ALIGN="LEFT"/>lat, lng, unit_type, transfer_type, amenities[]<BR ALIGN="LEFT"/>landlord_consent = true, sublet_fee, fee_split_pct<BR ALIGN="LEFT"/>photos[] ≤ 8, thumbs[], google_place_id<BR ALIGN="LEFT"/>household JSONB, status, confirmed_at<BR ALIGN="LEFT"/><FONT COLOR="#C26A00">flagged_phrases[], reviewed_by, reviewed_at</FONT><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  shortlist [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#3B5B92"><TR><TD BGCOLOR="#DCE6F5"><B>shortlist</B></TD></TR><TR><TD ALIGN="LEFT">(user_id, listing_id) PK</TD></TR></TABLE>>];
+  threads [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#3B5B92"><TR><TD BGCOLOR="#DCE6F5"><B>threads</B></TD></TR><TR><TD ALIGN="LEFT">id PK, listing_id, seeker_id, host_id<BR ALIGN="LEFT"/>UQ (listing_id, seeker_id)<BR ALIGN="LEFT"/>seeker_shared, host_shared, read_at × 2<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  messages [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#3B5B92"><TR><TD BGCOLOR="#DCE6F5"><B>messages</B></TD></TR><TR><TD ALIGN="LEFT">id PK, thread_id, sender_id<BR ALIGN="LEFT"/>kind user | system | sample_host<BR ALIGN="LEFT"/>body 1–2000; deleted after 30 days<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  reports [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#3B5B92"><TR><TD BGCOLOR="#DCE6F5"><B>reports</B></TD></TR><TR><TD ALIGN="LEFT">id PK, listing_id, reporter_id<BR ALIGN="LEFT"/>reason 3–200; UQ (listing, reporter)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  allow [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#3B5B92"><TR><TD BGCOLOR="#DCE6F5"><B>email_allowlist</B></TD></TR><TR><TD ALIGN="LEFT">email PK; no API access</TD></TR></TABLE>>];
+  groups [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#3B5B92"><TR><TD BGCOLOR="#DCE6F5"><B>property_groups</B></TD></TR><TR><TD ALIGN="LEFT">id PK, name, kind<BR ALIGN="LEFT"/>google_place_id UQ; read-only<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  phrase [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#C26A00" STYLE="dashed"><TR><TD BGCOLOR="#FFF1E0"><B>phrase_list</B> (designed, §3.6)</TD></TR><TR><TD ALIGN="LEFT">phrase, category, version; staff-only</TD></TR></TABLE>>];
+  usage [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#C26A00" STYLE="dashed"><TR><TD BGCOLOR="#FFF1E0"><B>llm_usage</B> (designed, §3.7)</TD></TR><TR><TD ALIGN="LEFT">day PK, calls, est_cost_cents</TD></TR></TABLE>>];
+  profiles -> users; listings -> users [label="owner_id"]; shortlist -> users; shortlist -> listings;
+  threads -> listings; threads -> users [label="seeker, host"]; messages -> threads; reports -> listings;
+  listings -> phrase [style=dashed, color="#C26A00", label="screened against"];
+  subgraph cluster_states { label="Listing status (C3)"; style="rounded"; color="#555555"; fontsize=10.5;
+    node [shape=box, style="rounded,filled", fillcolor="#DCE6F5", color="#3B5B92", fontsize=10];
+    s0 [shape=point, width=0.12];
+    held [label="held", style="rounded,dashed,filled", fillcolor="#FFF1E0", color="#C26A00"];
+    active; rented; removed;
+    s0 -> active [label="insert passes CHECKs\nand screening"];
+    s0 -> held [label="flagged phrase\n(REQ-05)", color="#C26A00", style=dashed];
+    held -> active [label="staff release\n(REQ-09)", color="#C26A00", style=dashed];
+    held -> removed [label="staff remove", color="#C26A00", style=dashed];
+    active -> rented [label="host marks rented\n(REQ-10)"];
+    active -> removed [label="staff remove\n(REQ-23)"];
+  }
+}
