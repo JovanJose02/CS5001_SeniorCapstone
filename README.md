@@ -290,12 +290,12 @@ Advisor meetings and decisions: [Meeting_Notes.md](Meeting_Notes.md) (also summa
 
 ### 10.4 Evidence of effort (45 hours per member)
 
-Each member's weekly hours are in their design notebook. The hours cross-check against the commit history below and the meeting notes.
+Each member's weekly hours are in their design notebook. All three notebooks were reconstructed after the fact from commits and documents, with estimated hours; each entry is labelled. Every member is above 45 hours. The hours cross-check against the commit history below and the meeting notes.
 
 | Member | Notebook | Total hours | Main commits and files |
 |---|---|---|---|
-| Danvanth Vanganuri | [notebooks/vanganuri_notebook.md](notebooks/vanganuri_notebook.md) | _from notebook_ | Prototype: all 25 commits in roost-uc-sublease, 2026-10-14 to 10-26 (Supabase backend, RLS, chat, maps, security pass). This repo: biography, project description, user stories, D0 data-flow diagrams (as `triv`) |
+| Danvanth Vanganuri | [notebooks/vanganuri_notebook.md](notebooks/vanganuri_notebook.md) | 79 (estimated; see notebook) | Prototype: all 25 commits in roost-uc-sublease, 2026-10-14 to 10-26 (Supabase backend, RLS, chat, maps, security pass). This repo: biography, project description, user stories, D0 data-flow diagrams (as `triv`) |
 | Jovan Jose Asker Fredy | [notebooks/joseaskerfredy_notebook.md](notebooks/joseaskerfredy_notebook.md) | 86 (estimated; see notebook) | This repo: D1, D2 and figures, A8 plan, A9 RD and TS, A10 test plan, presentation deck, this report (10 commits, 2026-09-02 to 11-28) |
-| Mohamed Aidja | [notebooks/aidja_notebook.md](notebooks/aidja_notebook.md) | _from notebook_ | This repo: biography, D0 High-Level Design PDF (as `MoeAdj`); test lead for the Test Plan and TS v2.0.1 |
+| Mohamed Aidja | [notebooks/aidja_notebook.md](notebooks/aidja_notebook.md) | 58 (estimated; see notebook) | This repo: biography, D0 High-Level Design PDF (as `MoeAdj`); test lead for the Test Plan and TS v2.0.1 |
 
 Several team documents were committed by one member on behalf of the team (for example, the A10 test plan, whose cases were written by each component owner). The notebooks say who did what.
