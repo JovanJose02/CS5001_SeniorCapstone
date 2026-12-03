@@ -1,4 +1,4 @@
-"""Builds the final-report PDFs: README.pdf, notebooks/*_notebook.pdf (filled-in ones) and,
+"""Builds the final-report PDFs: README.pdf, notebooks/*_notebook.pdf, essays/*_self_assessment.pdf (filled-in ones) and,
 if present, the private assessment. Needs `pip install markdown` and Google Chrome.
 Run: python3 Final_source/build.py
 Relative links become GitHub links in the PDF so they still work outside the repository."""
@@ -43,5 +43,8 @@ build(os.path.join(ROOT, "README.md"), os.path.join(ROOT, "README.pdf"), "")
 for nb in glob.glob(os.path.join(ROOT, "notebooks", "*_notebook.md")):
     if "To be completed by" not in open(nb).read():
         build(nb, nb[:-3] + ".pdf", "notebooks")
+for es in glob.glob(os.path.join(ROOT, "essays", "*_self_assessment.md")):
+    if "To be written by" not in open(es).read():
+        build(es, es[:-3] + ".pdf", "essays")
 for p in glob.glob(os.path.join(ROOT, "private", "*.md")):
     build(p, p[:-3] + ".pdf", "private")
